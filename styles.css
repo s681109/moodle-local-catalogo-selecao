@@ -4,33 +4,47 @@
     grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
 }
 
-.local-catalogo-publico__statusfilters {
-    display: grid;
+.local-catalogo-publico__showcase-header {
+    align-items: center;
+    display: flex;
     gap: 1rem;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 1.5rem 0;
+    justify-content: space-between;
+}
+
+.local-catalogo-publico__showcase-header h2 {
+    margin: 0;
+}
+
+.local-catalogo-publico__statusfilters {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: .75rem;
+    justify-content: flex-end;
 }
 
 .local-catalogo-publico__statusfilter {
-    border: 2px solid currentColor;
+    align-items: center;
+    border: 2px solid transparent;
     border-radius: .5rem;
+    color: #fff;
+    display: flex;
+    flex: 1 1 12rem;
     font-weight: 700;
+    justify-content: center;
+    min-height: 2.75rem;
     padding: .8rem 1rem;
     text-align: center;
     text-decoration: none;
+    transition: filter .15s ease, transform .15s ease, box-shadow .15s ease;
 }
 
-.local-catalogo-publico__statusfilter--open { color: #147a35; }
-.local-catalogo-publico__statusfilter--ongoing { color: #086bc7; }
-.local-catalogo-publico__statusfilter--closed { color: #b22b2b; }
-.local-catalogo-publico__statusfilter.is-selected,
-.local-catalogo-publico__statusfilter:hover { color: #fff; }
-.local-catalogo-publico__statusfilter--open.is-selected,
-.local-catalogo-publico__statusfilter--open:hover { background: #147a35; }
-.local-catalogo-publico__statusfilter--ongoing.is-selected,
-.local-catalogo-publico__statusfilter--ongoing:hover { background: #086bc7; }
-.local-catalogo-publico__statusfilter--closed.is-selected,
-.local-catalogo-publico__statusfilter--closed:hover { background: #b22b2b; }
+.local-catalogo-publico__statusfilter--open { background: #147a35; }
+.local-catalogo-publico__statusfilter--ongoing { background: #086bc7; }
+.local-catalogo-publico__statusfilter--closed { background: #b22b2b; }
+.local-catalogo-publico__statusfilter.is-selected { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 70%); }
+.local-catalogo-publico__statusfilter:hover { color: #fff; filter: brightness(.82); transform: translateY(-2px); }
 .local-catalogo-publico__statusfilter:focus-visible { outline: 3px solid #003d35; outline-offset: 3px; }
 
 .local-catalogo-publico__filters {
@@ -110,7 +124,8 @@
 
 @media (max-width: 48rem) {
     .local-catalogo-publico__filters { grid-template-columns: minmax(0, 1fr); }
-    .local-catalogo-publico__statusfilters { grid-template-columns: minmax(0, 1fr); }
+    .local-catalogo-publico__showcase-header { align-items: stretch; flex-direction: column; }
+    .local-catalogo-publico__statusfilters { justify-content: flex-start; }
     .local-catalogo-publico__clearfilters { justify-self: start; }
 }
 

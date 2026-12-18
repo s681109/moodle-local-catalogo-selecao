@@ -1,9 +1,11 @@
 {{! @template local_catalogoselecao/showcase }}
 <section class="local-catalogo-publico" {{#embedded}}aria-labelledby="local-catalogo-publico-title"{{/embedded}}{{^embedded}}aria-label="{{title}}"{{/embedded}}>
-    {{#embedded}}<h2 id="local-catalogo-publico-title">{{title}}</h2>{{/embedded}}
-    {{#showstatusfilters}}<nav class="local-catalogo-publico__statusfilters" aria-label="{{#str}}statusfilters, local_catalogoselecao{{/str}}">
-        {{#statusfilters}}<a class="local-catalogo-publico__statusfilter local-catalogo-publico__statusfilter--{{key}} {{#selected}}is-selected{{/selected}}" href="{{url}}" {{#selected}}aria-current="page"{{/selected}}>{{label}}</a>{{/statusfilters}}
-    </nav>{{/showstatusfilters}}
+    <div class="local-catalogo-publico__showcase-header">
+        {{#embedded}}<h2 id="local-catalogo-publico-title">{{title}}</h2>{{/embedded}}
+        {{#showstatusfilters}}<nav class="local-catalogo-publico__statusfilters" aria-label="{{#str}}statusfilters, local_catalogoselecao{{/str}}">
+            {{#statusfilters}}<a class="local-catalogo-publico__statusfilter local-catalogo-publico__statusfilter--{{key}} {{#selected}}is-selected{{/selected}}" href="{{url}}" {{#selected}}aria-current="page"{{/selected}}>{{label}}</a>{{/statusfilters}}
+        </nav>{{/showstatusfilters}}
+    </div>
     <form class="local-catalogo-publico__filters" action="{{actionurl}}" method="get">
         {{#preserveredirect}}<input type="hidden" name="redirect" value="0">{{/preserveredirect}}
         {{#status}}<input type="hidden" name="status" value="{{status}}">{{/status}}
