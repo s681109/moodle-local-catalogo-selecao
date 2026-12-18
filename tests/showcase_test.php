@@ -1,7 +1,7 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
 
-namespace local_catalogo_publico;
+namespace local_catalogoselecao;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -11,16 +11,16 @@ final class showcase_test extends \advanced_testcase {
     public function test_configured_labels(): void {
         $this->resetAfterTest(true);
 
-        $this->assertSame(get_string('catalogtitle', 'local_catalogo_publico'),
-            \local_catalogo_publico\output\showcase::catalog_title());
-        $this->assertSame(get_string('searchcourses', 'local_catalogo_publico'),
-            \local_catalogo_publico\output\showcase::search_label());
+        $this->assertSame(get_string('catalogtitle', 'local_catalogoselecao'),
+            \local_catalogoselecao\output\showcase::catalog_title());
+        $this->assertSame(get_string('searchcourses', 'local_catalogoselecao'),
+            \local_catalogoselecao\output\showcase::search_label());
 
-        set_config('catalogtitle', 'Automated catalogue title', 'local_catalogo_publico');
-        set_config('searchlabel', 'Find a training course', 'local_catalogo_publico');
+        set_config('catalogtitle', 'Automated catalogue title', 'local_catalogoselecao');
+        set_config('searchlabel', 'Find a training course', 'local_catalogoselecao');
 
-        $this->assertSame('Automated catalogue title', \local_catalogo_publico\output\showcase::catalog_title());
-        $this->assertSame('Find a training course', \local_catalogo_publico\output\showcase::search_label());
+        $this->assertSame('Automated catalogue title', \local_catalogoselecao\output\showcase::catalog_title());
+        $this->assertSame('Find a training course', \local_catalogoselecao\output\showcase::search_label());
     }
 
     /** Test long summaries are bounded in cards while retaining the details route. */
@@ -34,9 +34,9 @@ final class showcase_test extends \advanced_testcase {
             'summary' => str_repeat('a', 260),
             'summaryformat' => FORMAT_HTML,
         ]);
-        $PAGE->set_url('/local/catalogo_publico/index.php');
+        $PAGE->set_url('/local/catalogoselecao/index.php');
 
-        $data = (new \local_catalogo_publico\output\showcase())->export_for_template($PAGE->get_renderer('core'));
+        $data = (new \local_catalogoselecao\output\showcase())->export_for_template($PAGE->get_renderer('core'));
         $card = null;
         foreach ($data['courses'] as $candidate) {
             if ($candidate['title'] === 'Automated catalogue regression course') {
@@ -63,9 +63,9 @@ final class showcase_test extends \advanced_testcase {
         $child = $generator->create_category(['name' => 'Automated child category', 'parent' => $parent->id]);
         $grandchild = $generator->create_category(['name' => 'Automated grandchild category', 'parent' => $child->id]);
         $generator->create_course(['category' => $grandchild->id]);
-        $PAGE->set_url('/local/catalogo_publico/index.php');
+        $PAGE->set_url('/local/catalogoselecao/index.php');
 
-        $data = (new \local_catalogo_publico\output\showcase())->export_for_template($PAGE->get_renderer('core'));
+        $data = (new \local_catalogoselecao\output\showcase())->export_for_template($PAGE->get_renderer('core'));
         $group = null;
         foreach ($data['categorygroups'] as $candidate) {
             if ($candidate['label'] === 'Automated parent category') {

@@ -1,7 +1,7 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
 
-namespace local_catalogo_publico;
+namespace local_catalogoselecao;
 
 /** Controls optional sections of the public course details page. */
 final class details {
@@ -19,7 +19,7 @@ final class details {
         global $DB;
 
         if ($courseid > 0) {
-            $visibility = $DB->get_field('local_catalogo_publico_course', 'showsyllabus', ['courseid' => $courseid]);
+            $visibility = $DB->get_field('local_catalogoselecao_course', 'showsyllabus', ['courseid' => $courseid]);
             if ((int)$visibility === self::SYLLABUS_SHOW) {
                 return true;
             }
@@ -28,7 +28,7 @@ final class details {
             }
         }
 
-        $value = get_config('local_catalogo_publico', 'showsyllabus');
+        $value = get_config('local_catalogoselecao', 'showsyllabus');
 
         // Existing sites that upgrade before the default setting is persisted retain current behaviour.
         return $value === false || (bool)$value;
@@ -38,7 +38,7 @@ final class details {
     public static function get_course_syllabus_visibility(int $courseid): int {
         global $DB;
 
-        $visibility = $DB->get_field('local_catalogo_publico_course', 'showsyllabus', ['courseid' => $courseid]);
+        $visibility = $DB->get_field('local_catalogoselecao_course', 'showsyllabus', ['courseid' => $courseid]);
         return $visibility === false ? self::SYLLABUS_INHERIT : (int)$visibility;
     }
 
@@ -51,7 +51,7 @@ final class details {
         }
 
         if ($visibility === self::SYLLABUS_INHERIT) {
-            $DB->delete_records('local_catalogo_publico_course', ['courseid' => $courseid]);
+            $DB->delete_records('local_catalogoselecao_course', ['courseid' => $courseid]);
             return;
         }
 
@@ -60,12 +60,12 @@ final class details {
             'showsyllabus' => $visibility,
             'timemodified' => time(),
         ];
-        $existing = $DB->get_record('local_catalogo_publico_course', ['courseid' => $courseid]);
+        $existing = $DB->get_record('local_catalogoselecao_course', ['courseid' => $courseid]);
         if ($existing) {
             $record->id = $existing->id;
-            $DB->update_record('local_catalogo_publico_course', $record);
+            $DB->update_record('local_catalogoselecao_course', $record);
         } else {
-            $DB->insert_record('local_catalogo_publico_course', $record);
+            $DB->insert_record('local_catalogoselecao_course', $record);
         }
     }
 }

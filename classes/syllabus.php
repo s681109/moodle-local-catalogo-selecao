@@ -1,7 +1,7 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
 
-namespace local_catalogo_publico;
+namespace local_catalogoselecao;
 
 /** Builds a public outline from sections accessible to the Moodle guest user. */
 class syllabus {
@@ -120,7 +120,7 @@ class syllabus {
         foreach ($counts as $type => $count) {
             if ($count > 0) {
                 $result[] = ['text' => get_string('count' . $type . ($count === 1 ? 'one' : 'many'),
-                    'local_catalogo_publico', $count)];
+                    'local_catalogoselecao', $count)];
             }
         }
         return $result;

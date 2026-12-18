@@ -3,8 +3,8 @@
 
 require_once(__DIR__ . '/../../../../lib/behat/behat_base.php');
 
-/** Behat steps for local_catalogo_publico. */
-class behat_local_catalogo_publico extends behat_base {
+/** Behat steps for local_catalogoselecao. */
+class behat_local_catalogoselecao extends behat_base {
     /**
      * Filter the public catalogue using its stable form controls.
      *

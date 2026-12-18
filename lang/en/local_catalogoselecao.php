@@ -1,7 +1,7 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
 
-$string['pluginname'] = 'Public course catalog';
+$string['pluginname'] = 'Selection catalog';
 $string['categorygroupall'] = 'All in {$a}';
 $string['catalogtitle'] = 'Course catalog';
 $string['clearfilters'] = 'Clear filters';

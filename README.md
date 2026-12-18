@@ -1,36 +1,34 @@
-# Catálogo público de cursos
+# Catálogo de seleção
 
-Componente Moodle `local_catalogo_publico` que fornecerá descoberta pública, filtros e detalhes de cursos sem depender de um tema específico.
+Componente Moodle independente `local_catalogoselecao`, iniciado em 18/12/2026 a partir da última versão estável e homologada do `local_catalogo_publico` para Moodle 5.1 (commit de origem `02f25bb`).
 
-O tema `theme_moocuems` integra-se somente pelas URLs públicas deste plugin.
+Ele possui seu próprio repositório, diretório de instalação, componente, namespaces, tabelas e configurações. Portanto, pode coexistir com `local_catalogo_publico` sem compartilhar dados ou alterar seu funcionamento.
 
-## Compatibilidade e instalação
+## Compatibilidade
 
-| Moodle | Branch recomendada | Versão atual do plugin |
+| Moodle | Branch recomendada | Versão inicial |
 | --- | --- | --- |
-| 4.5.x | `MOODLE_405_STABLE` | `2026121602` |
-| 5.1.x | `MOODLE_501_STABLE` | `2026121602` |
+| 5.1.x | `MOODLE_501_STABLE` | `2026121800` |
 
-Instale a branch correspondente ao Moodle e execute `php admin/cli/upgrade.php --non-interactive`, seguido de `php admin/cli/purge_caches.php`, a partir da raiz da instalação Moodle. A vitrine `block_catalogo_publico` deve usar a branch da mesma linha do Moodle e ser instalada somente depois deste plugin.
+## Instalação de desenvolvimento
 
-## Administração
+1. Mantenha o catálogo público original em `local/catalogo_publico` sem modificá-lo.
+2. Instale este componente exclusivamente em `local/catalogoselecao`.
+3. Na raiz do Moodle, execute:
 
-Em **Administração do site → Plugins → Plugins locais → Catálogo público de cursos**, é possível configurar título, rótulo de busca, botões, metadados e a exibição padrão da ementa na página de detalhes.
+   ```sh
+   php admin/cli/upgrade.php --non-interactive
+   php admin/cli/purge_caches.php
+   ```
 
-Quem possui a capacidade nativa de atualizar um curso encontra **Catálogo público** nas configurações daquele curso. Nessa tela pode manter a configuração geral ou optar por exibir ou ocultar a ementa somente para aquele curso.
+4. Acesse **Administração do site → Plugins → Plugins locais → Catálogo de seleção** para suas configurações próprias.
 
-O filtro de categorias usa a hierarquia nativa do Moodle: categorias-pai aparecem agrupadas e subcategorias são apresentadas com identação. A entrada **Todos em _categoria_** permite filtrar diretamente uma categoria-pai.
+## Diretriz do projeto
 
-## Metadados opcionais
+`catalogoselecao` é uma nova linha de desenvolvimento, não uma branch do catálogo público. Recursos futuros devem ser implementados e testados neste repositório sem alterar o código, os dados ou as branches do projeto de origem.
 
-Em Administração do site > Plugins > Plugins locais > Catálogo público de cursos,
-informe o nome curto do campo personalizado nativo para cada metadado desejado.
-Deixe em branco para desativar. Apenas campos visíveis a todos e que não sejam
-campos de senha são apresentados, independentemente do perfil de quem acessa.
-O filtro de nível aceita campos de texto ou menu de seleção e aparece somente
-quando há valores preenchidos em cursos elegíveis. Campos sem valor não são
-exibidos na página de detalhes e não impedem a inclusão do curso no catálogo.
+## Base funcional inicial
 
-## Histórico e implantação
+A fundação preserva, para fins de evolução, os recursos herdados da base 5.1: catálogo público, busca, filtros hierárquicos de categoria, página de detalhes, favoritos e controle de ementa por curso. Nenhuma evolução específica de seleção foi implementada nesta etapa inicial.
 
-As mudanças consolidadas estão em [CHANGELOG.md](CHANGELOG.md). Para a implantação em produção juntamente com o tema Moocuems, siga o roteiro de backup, atualização, limpeza de cache e reversão documentado no repositório do tema.
+Consulte [CHANGELOG.md](CHANGELOG.md) para a rastreabilidade da origem e das próximas alterações.

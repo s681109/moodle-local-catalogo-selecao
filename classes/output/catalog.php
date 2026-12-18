@@ -1,7 +1,7 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
 
-namespace local_catalogo_publico\output;
+namespace local_catalogoselecao\output;
 
 use core_course\external\course_summary_exporter;
 use moodle_url;
@@ -40,16 +40,16 @@ class catalog implements renderable, templatable {
 
         $cards = array_map(fn(stdClass $course): array => $this->course_card($course, $output), array_values($courses));
         return [
-            'title' => get_string('catalogtitle', 'local_catalogo_publico'),
+            'title' => get_string('catalogtitle', 'local_catalogoselecao'),
             'courses' => $cards,
             'hascourses' => !empty($cards),
-            'emptytitle' => get_string('emptytitle', 'local_catalogo_publico'),
-            'emptytext' => get_string('emptytext', 'local_catalogo_publico'),
+            'emptytitle' => get_string('emptytitle', 'local_catalogoselecao'),
+            'emptytext' => get_string('emptytext', 'local_catalogoselecao'),
             'pagination' => $output->paging_bar(
                 $total,
                 $this->page,
                 self::COURSES_PER_PAGE,
-                new moodle_url('/local/catalogo_publico/index.php')
+                new moodle_url('/local/catalogoselecao/index.php')
             ),
         ];
     }
@@ -63,7 +63,7 @@ class catalog implements renderable, templatable {
             'title' => format_string($course->fullname, true, ['context' => $context]),
             'summary' => format_text($course->summary, $course->summaryformat, ['context' => $context, 'para' => false]),
             'hassummary' => !empty($course->summary),
-            'imageurl' => $imageurl ?: $output->image_url('course-placeholder', 'local_catalogo_publico')->out(false),
+            'imageurl' => $imageurl ?: $output->image_url('course-placeholder', 'local_catalogoselecao')->out(false),
         ];
     }
 }

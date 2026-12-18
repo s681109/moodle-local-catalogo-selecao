@@ -1,7 +1,7 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
 
-namespace local_catalogo_publico;
+namespace local_catalogoselecao;
 
 use core_course\customfield\course_handler;
 
@@ -19,7 +19,7 @@ class metadata {
                 continue;
             }
             foreach (self::KEYS as $key) {
-                $shortname = get_config('local_catalogo_publico', 'metadata' . $key);
+                $shortname = get_config('local_catalogoselecao', 'metadata' . $key);
                 if ($shortname !== false && $shortname !== '' && $field->get('shortname') === $shortname) {
                     $mapped[$key] = $field;
                 }
@@ -55,7 +55,7 @@ class metadata {
             }
             $result[] = [
                 'key' => $key,
-                'label' => get_string('metadata' . $key, 'local_catalogo_publico'),
+                'label' => get_string('metadata' . $key, 'local_catalogoselecao'),
                 'value' => format_text((string)$value, FORMAT_HTML, ['context' => \context_course::instance($courseid)]),
             ];
         }

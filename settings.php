@@ -4,52 +4,52 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-    $settings = new admin_settingpage('local_catalogo_publico', get_string('pluginname', 'local_catalogo_publico'));
+    $settings = new admin_settingpage('local_catalogoselecao', get_string('pluginname', 'local_catalogoselecao'));
     if ($ADMIN->fulltree) {
         $settings->add(new admin_setting_configtext(
-            'local_catalogo_publico/catalogtitle',
-            get_string('catalogtitlesetting', 'local_catalogo_publico'),
-            get_string('catalogtitlesettingdesc', 'local_catalogo_publico'),
+            'local_catalogoselecao/catalogtitle',
+            get_string('catalogtitlesetting', 'local_catalogoselecao'),
+            get_string('catalogtitlesettingdesc', 'local_catalogoselecao'),
             '',
             PARAM_TEXT
         ));
         $settings->add(new admin_setting_configtext(
-            'local_catalogo_publico/searchlabel',
-            get_string('searchlabelsetting', 'local_catalogo_publico'),
-            get_string('searchlabelsettingdesc', 'local_catalogo_publico'),
+            'local_catalogoselecao/searchlabel',
+            get_string('searchlabelsetting', 'local_catalogoselecao'),
+            get_string('searchlabelsettingdesc', 'local_catalogoselecao'),
             '',
             PARAM_TEXT
         ));
         $settings->add(new admin_setting_heading(
-            'local_catalogo_publico/detailbuttonsheading',
-            get_string('detailbuttonsheading', 'local_catalogo_publico'),
-            get_string('detailbuttonsheadingdesc', 'local_catalogo_publico')
+            'local_catalogoselecao/detailbuttonsheading',
+            get_string('detailbuttonsheading', 'local_catalogoselecao'),
+            get_string('detailbuttonsheadingdesc', 'local_catalogoselecao')
         ));
         $settings->add(new admin_setting_configcheckbox(
-            'local_catalogo_publico/showsyllabus',
-            get_string('showsyllabussetting', 'local_catalogo_publico'),
-            get_string('showsyllabussettingdesc', 'local_catalogo_publico'),
+            'local_catalogoselecao/showsyllabus',
+            get_string('showsyllabussetting', 'local_catalogoselecao'),
+            get_string('showsyllabussettingdesc', 'local_catalogoselecao'),
             1
         ));
         $settings->add(new admin_setting_configtext(
-            'local_catalogo_publico/accessbuttontext',
-            get_string('accessbuttontextsetting', 'local_catalogo_publico'),
-            get_string('accessbuttontextsettingdesc', 'local_catalogo_publico'),
+            'local_catalogoselecao/accessbuttontext',
+            get_string('accessbuttontextsetting', 'local_catalogoselecao'),
+            get_string('accessbuttontextsettingdesc', 'local_catalogoselecao'),
             '',
             PARAM_TEXT
         ));
         $settings->add(new admin_setting_configtext(
-            'local_catalogo_publico/backbuttontext',
-            get_string('backbuttontextsetting', 'local_catalogo_publico'),
-            get_string('backbuttontextsettingdesc', 'local_catalogo_publico'),
+            'local_catalogoselecao/backbuttontext',
+            get_string('backbuttontextsetting', 'local_catalogoselecao'),
+            get_string('backbuttontextsettingdesc', 'local_catalogoselecao'),
             '',
             PARAM_TEXT
         ));
         foreach (['duration', 'level', 'audience', 'certificate', 'tutor'] as $key) {
             $settings->add(new admin_setting_configtext(
-                'local_catalogo_publico/metadata' . $key,
-                get_string('metadata' . $key, 'local_catalogo_publico'),
-                get_string($key === 'level' ? 'levelmappinghelp' : 'mappinghelp', 'local_catalogo_publico'),
+                'local_catalogoselecao/metadata' . $key,
+                get_string('metadata' . $key, 'local_catalogoselecao'),
+                get_string($key === 'level' ? 'levelmappinghelp' : 'mappinghelp', 'local_catalogoselecao'),
                 '',
                 PARAM_ALPHANUMEXT
             ));

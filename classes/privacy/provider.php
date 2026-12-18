@@ -1,6 +1,6 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
-namespace local_catalogo_publico\privacy;
+namespace local_catalogoselecao\privacy;
 
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_contextlist;
@@ -20,7 +20,7 @@ class provider implements \core_privacy\local\metadata\provider,
 
     public static function get_contexts_for_userid(int $userid): contextlist {
         $contexts = new contextlist();
-        \core_favourites\privacy\provider::add_contexts_for_userid($contexts, $userid, 'local_catalogo_publico', 'courses');
+        \core_favourites\privacy\provider::add_contexts_for_userid($contexts, $userid, 'local_catalogoselecao', 'courses');
         return $contexts;
     }
 
@@ -34,19 +34,19 @@ class provider implements \core_privacy\local\metadata\provider,
                 continue;
             }
             $data = \core_favourites\privacy\provider::get_favourites_info_for_user($contextlist->get_user()->id,
-                $context, 'local_catalogo_publico', 'courses', $context->instanceid);
+                $context, 'local_catalogoselecao', 'courses', $context->instanceid);
             if ($data) {
-                writer::with_context($context)->export_data([get_string('favorites', 'local_catalogo_publico')], (object)$data);
+                writer::with_context($context)->export_data([get_string('favorites', 'local_catalogoselecao')], (object)$data);
             }
         }
     }
 
     public static function delete_data_for_all_users_in_context(\context $context) {
-        \core_favourites\privacy\provider::delete_favourites_for_all_users($context, 'local_catalogo_publico', 'courses');
+        \core_favourites\privacy\provider::delete_favourites_for_all_users($context, 'local_catalogoselecao', 'courses');
     }
 
     public static function delete_data_for_user(approved_contextlist $contextlist) {
-        \core_favourites\privacy\provider::delete_favourites_for_user($contextlist, 'local_catalogo_publico', 'courses');
+        \core_favourites\privacy\provider::delete_favourites_for_user($contextlist, 'local_catalogoselecao', 'courses');
     }
 
     public static function delete_data_for_users(approved_userlist $userlist) {

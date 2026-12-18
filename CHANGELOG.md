@@ -1,6 +1,13 @@
-# Histórico de alterações — Catálogo público de cursos
+# Histórico de alterações — Catálogo de seleção
 
 O repositório não utiliza tags de distribuição. Use o histórico Git da branch estável correspondente ao Moodle como referência detalhada.
+
+## Fundação independente para Moodle 5.1 — 18/12/2026
+
+- Criado o componente independente `local_catalogoselecao`, derivado do estado homologado `02f25bb` do `local_catalogo_publico` para Moodle 5.1.
+- Renomeados componente, namespaces, tabelas, URLs, configurações, arquivos de idioma e definição Behat para eliminar colisões com `local_catalogo_publico`.
+- O catálogo público original, seu repositório, sua instalação e seus dados permanecem inalterados.
+- Versão inicial do novo componente: `2026121800`, release `0.1.0`.
 
 ## Consolidação documental — 16/12/2026
 

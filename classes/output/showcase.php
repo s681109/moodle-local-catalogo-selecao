@@ -1,7 +1,7 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
 
-namespace local_catalogo_publico\output;
+namespace local_catalogoselecao\output;
 
 use core_course\external\course_summary_exporter;
 use moodle_url;
@@ -21,14 +21,14 @@ class showcase implements renderable, templatable {
 
     /** Return the configured catalogue title, or its translated default. */
     public static function catalog_title(): string {
-        $title = trim((string)get_config('local_catalogo_publico', 'catalogtitle'));
-        return $title === '' ? get_string('catalogtitle', 'local_catalogo_publico') : $title;
+        $title = trim((string)get_config('local_catalogoselecao', 'catalogtitle'));
+        return $title === '' ? get_string('catalogtitle', 'local_catalogoselecao') : $title;
     }
 
     /** Return the configured search field label, or its translated default. */
     public static function search_label(): string {
-        $label = trim((string)get_config('local_catalogo_publico', 'searchlabel'));
-        return $label === '' ? get_string('searchcourses', 'local_catalogo_publico') : $label;
+        $label = trim((string)get_config('local_catalogoselecao', 'searchlabel'));
+        return $label === '' ? get_string('searchcourses', 'local_catalogoselecao') : $label;
     }
 
     public function export_for_template(renderer_base $output): array {
@@ -38,7 +38,7 @@ class showcase implements renderable, templatable {
         $favoriteids = [];
         if ($loggedin) {
             $service = \core_favourites\service_factory::get_service_for_user_context(\context_user::instance($USER->id));
-            foreach ($service->find_favourites_by_type('local_catalogo_publico', 'courses') as $favorite) {
+            foreach ($service->find_favourites_by_type('local_catalogoselecao', 'courses') as $favorite) {
                 $favoriteids[(int)$favorite->itemid] = true;
             }
         }
@@ -46,7 +46,7 @@ class showcase implements renderable, templatable {
         $query = optional_param('q', '', PARAM_TEXT);
         $categoryid = optional_param('category', 0, PARAM_INT);
         $level = optional_param('level', '', PARAM_TEXT);
-        $levels = \local_catalogo_publico\metadata::levels();
+        $levels = \local_catalogoselecao\metadata::levels();
         if ($level === '' || !array_key_exists($level, $levels)) {
             $level = '';
         }
@@ -67,13 +67,13 @@ class showcase implements renderable, templatable {
             $categoryid = 0;
         }
         if ($level !== '') {
-            [$levelwhere, $levelparams] = \local_catalogo_publico\metadata::level_filter($level);
+            [$levelwhere, $levelparams] = \local_catalogoselecao\metadata::level_filter($level);
             $where[] = $levelwhere;
             $params = array_merge($params, $levelparams);
         }
         $from = '{course} c JOIN {course_categories} cc ON cc.id = c.category';
         if ($this->favoritesonly) {
-            [$join, $favoriteparams] = $service->get_join_sql_by_type('local_catalogo_publico', 'courses', 'fav', 'c.id');
+            [$join, $favoriteparams] = $service->get_join_sql_by_type('local_catalogoselecao', 'courses', 'fav', 'c.id');
             $from .= $join;
             $params = array_merge($params, $favoriteparams);
             $where[] = 'fav.id IS NOT NULL';
@@ -98,9 +98,9 @@ class showcase implements renderable, templatable {
             isset($favoriteids[(int)$course->id]), $returnurl), array_values($courses));
 
         return [
-            'title' => $this->favoritesonly ? get_string('favorites', 'local_catalogo_publico') : self::catalog_title(),
+            'title' => $this->favoritesonly ? get_string('favorites', 'local_catalogoselecao') : self::catalog_title(),
             'showfavoriteslink' => $loggedin && !$this->favoritesonly,
-            'favoritesurl' => (new moodle_url('/local/catalogo_publico/favorites.php'))->out(false),
+            'favoritesurl' => (new moodle_url('/local/catalogoselecao/favorites.php'))->out(false),
             'embedded' => $this->embedded,
             // GET submissions replace an action URL query string. Keep redirect=0 as
             // a hidden field so authenticated front-page filters do not go to /my/.
@@ -115,8 +115,8 @@ class showcase implements renderable, templatable {
             'hascourses' => !empty($cards),
             'hasfilters' => $query !== '' || $categoryid > 0 || $level !== '',
             'clearurl' => $baseurl->out(false),
-            'emptytitle' => get_string($this->favoritesonly ? 'favoritesemptytitle' : 'emptytitle', 'local_catalogo_publico'),
-            'emptytext' => get_string($this->favoritesonly ? 'favoritesemptytext' : 'emptytext', 'local_catalogo_publico'),
+            'emptytitle' => get_string($this->favoritesonly ? 'favoritesemptytitle' : 'emptytitle', 'local_catalogoselecao'),
+            'emptytext' => get_string($this->favoritesonly ? 'favoritesemptytext' : 'emptytext', 'local_catalogoselecao'),
             'pagination' => $output->paging_bar($total, $page, self::COURSES_PER_PAGE, new moodle_url($baseurl, ['q' => $query, 'category' => $categoryid, 'level' => $level])),
         ];
     }
@@ -168,7 +168,7 @@ class showcase implements renderable, templatable {
 
             $depth = count($ancestorids) - 1;
             $label = $depth === 0
-                ? get_string('categorygroupall', 'local_catalogo_publico', $rootname)
+                ? get_string('categorygroupall', 'local_catalogoselecao', $rootname)
                 : str_repeat("\u{2003}", $depth) . format_string($category->name);
             $groups[$rootid]['options'][] = [
                 'id' => (int)$category->id,
@@ -182,7 +182,7 @@ class showcase implements renderable, templatable {
     private function card(stdClass $course, renderer_base $output, bool $loggedin, bool $favorited, moodle_url $returnurl): array {
         $context = \context_course::instance($course->id);
         $imageurl = course_summary_exporter::get_course_image($course);
-        $metadata = \local_catalogo_publico\metadata::for_card($course->id);
+        $metadata = \local_catalogoselecao\metadata::for_card($course->id);
         $summary = trim(html_to_text(format_text($course->summary, $course->summaryformat, [
             'context' => $context,
             'para' => false,
@@ -194,23 +194,23 @@ class showcase implements renderable, templatable {
         return [
             'title' => format_string($course->fullname, true, ['context' => $context]),
             'category' => format_string($course->categoryname),
-            'detailsurl' => (new moodle_url('/local/catalogo_publico/details.php', ['id' => $course->id]))->out(false),
-            'imagelabel' => get_string('viewcoursedetails', 'local_catalogo_publico', format_string($course->fullname, true, ['context' => $context])),
+            'detailsurl' => (new moodle_url('/local/catalogoselecao/details.php', ['id' => $course->id]))->out(false),
+            'imagelabel' => get_string('viewcoursedetails', 'local_catalogoselecao', format_string($course->fullname, true, ['context' => $context])),
             'summary' => $summary,
             'hassummary' => $summary !== '',
             'hasmore' => $hasmore,
-            'morelabel' => get_string('learnmore', 'local_catalogo_publico'),
+            'morelabel' => get_string('learnmore', 'local_catalogoselecao'),
             'imageurl' => $imageurl,
             'metadata' => $metadata,
             'hasmetadata' => !empty($metadata),
             'loggedin' => $loggedin,
             'favorited' => $favorited,
-            'favoriteaction' => (new moodle_url('/local/catalogo_publico/favorite.php'))->out(false),
+            'favoriteaction' => (new moodle_url('/local/catalogoselecao/favorite.php'))->out(false),
             'loginurl' => (new moodle_url('/login/index.php'))->out(false),
             'returnurl' => $returnurl->out(false),
             'courseid' => $course->id,
             'sesskey' => $loggedin ? sesskey() : '',
-            'favoritelabel' => get_string(!$loggedin ? 'loginfavorite' : ($favorited ? 'removefavorite' : 'addfavorite'), 'local_catalogo_publico',
+            'favoritelabel' => get_string(!$loggedin ? 'loginfavorite' : ($favorited ? 'removefavorite' : 'addfavorite'), 'local_catalogoselecao',
                 format_string($course->fullname, true, ['context' => $context])),
         ];
     }
