@@ -17,8 +17,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_catalogoselecao';
-$plugin->version = 2026121807;
-$plugin->release = '0.1.7';
+$plugin->version = 2026121808;
+$plugin->release = '0.1.8';
 $plugin->maturity = MATURITY_ALPHA;
 $plugin->requires = 2024100700;
 $plugin->dependencies = [];

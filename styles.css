@@ -30,14 +30,15 @@
     border-radius: .5rem;
     color: #fff;
     display: flex;
-    flex: 1 1 12rem;
+    flex: 0 0 auto;
     font-weight: 700;
     justify-content: center;
-    min-height: 2.75rem;
-    padding: .8rem 1rem;
+    min-height: 2.5rem;
+    padding: .65rem .9rem;
     text-align: center;
     text-decoration: none;
     transition: filter .15s ease, transform .15s ease, box-shadow .15s ease;
+    white-space: nowrap;
 }
 
 .local-catalogo-publico__statusfilter--open { background: #147a35; }
