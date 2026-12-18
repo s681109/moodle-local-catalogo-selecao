@@ -159,7 +159,7 @@ final class showcase_test extends \advanced_testcase {
         $this->assertArrayNotHasKey('favoriteaction', $card);
     }
 
-    /** Status filters use the active self-enrolment window and the course end date. */
+    /** Status filters place each selection notice in one mutually exclusive status. */
     public function test_status_filters_follow_enrolment_and_course_end_dates(): void {
         global $PAGE;
 
@@ -169,10 +169,12 @@ final class showcase_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $open = $generator->create_course([
             'fullname' => 'Selection status open',
-            'enddate' => $now - DAYSECS,
+            'startdate' => $now - DAYSECS,
+            'enddate' => $now + DAYSECS,
         ]);
         $ongoing = $generator->create_course([
             'fullname' => 'Selection status ongoing',
+            'startdate' => $now - DAYSECS,
             'enddate' => $now + DAYSECS,
         ]);
         $closed = $generator->create_course([
@@ -180,12 +182,12 @@ final class showcase_test extends \advanced_testcase {
             'enddate' => $now - DAYSECS,
         ]);
         $this->add_active_self_enrolment($open->id, $now - DAYSECS, $now + DAYSECS);
-        $this->add_active_self_enrolment($ongoing->id, $now - DAYSECS, $now + DAYSECS);
+        $this->add_active_self_enrolment($ongoing->id, $now - (2 * DAYSECS), $now - DAYSECS);
         $PAGE->set_url('/local/catalogoselecao/index.php');
 
         $openstatus = $this->titles_for_status('open');
         $this->assertContains('Selection status open', $openstatus);
-        $this->assertContains('Selection status ongoing', $openstatus);
+        $this->assertNotContains('Selection status ongoing', $openstatus);
         $this->assertNotContains('Selection status closed', $openstatus);
 
         $ongoingstatus = $this->titles_for_status('ongoing');
@@ -194,8 +196,8 @@ final class showcase_test extends \advanced_testcase {
         $this->assertNotContains('Selection status closed', $ongoingstatus);
 
         $closedstatus = $this->titles_for_status('closed');
-        $this->assertContains('Selection status open', $closedstatus);
         $this->assertContains('Selection status closed', $closedstatus);
+        $this->assertNotContains('Selection status open', $closedstatus);
         $this->assertNotContains('Selection status ongoing', $closedstatus);
     }
 

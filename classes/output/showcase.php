@@ -115,8 +115,9 @@ class showcase implements renderable, templatable {
     /**
      * Applies a public-selection status to the catalogue query.
      *
-     * The open and ongoing statuses intentionally overlap: ongoing courses must
-     * also have a currently open self-enrolment window under the initial rule.
+     * Statuses are mutually exclusive: an open self-enrolment window takes
+     * priority, while an ongoing notice has a self-enrolment instance whose
+     * window is no longer active.
      *
      * @param string $status Requested status.
      * @param array<int, string> $where SQL conditions to append to.
@@ -135,7 +136,7 @@ class showcase implements renderable, templatable {
             return;
         }
 
-        $where[] = 'EXISTS (SELECT 1 FROM {enrol} selfenrol WHERE selfenrol.courseid = c.id '
+        $activeselfenrolment = 'EXISTS (SELECT 1 FROM {enrol} selfenrol WHERE selfenrol.courseid = c.id '
             . 'AND selfenrol.enrol = :statusenroltype AND selfenrol.status = :statusenrolenabled '
             . 'AND (selfenrol.enrolstartdate = 0 OR selfenrol.enrolstartdate <= :statusenrolstart) '
             . 'AND (selfenrol.enrolenddate = 0 OR selfenrol.enrolenddate >= :statusenrolend))';
@@ -144,8 +145,21 @@ class showcase implements renderable, templatable {
         $params['statusenrolstart'] = $now;
         $params['statusenrolend'] = $now;
 
+        if ($status === 'open') {
+            $where[] = $activeselfenrolment;
+            $where[] = '(c.enddate = 0 OR c.enddate > :statusopenend)';
+            $params['statusopenend'] = $now;
+            return;
+        }
+
         if ($status === 'ongoing') {
+            $where[] = 'EXISTS (SELECT 1 FROM {enrol} configuredselfenrol WHERE configuredselfenrol.courseid = c.id '
+                . 'AND configuredselfenrol.enrol = :statusconfiguredselftype)';
+            $where[] = 'NOT ' . $activeselfenrolment;
+            $where[] = 'c.startdate <= :statusongoingstart';
             $where[] = '(c.enddate = 0 OR c.enddate > :statusongoingend)';
+            $params['statusconfiguredselftype'] = 'self';
+            $params['statusongoingstart'] = $now;
             $params['statusongoingend'] = $now;
         }
     }
