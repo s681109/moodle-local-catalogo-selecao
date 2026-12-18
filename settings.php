@@ -45,11 +45,11 @@ if ($hassiteconfig) {
             '',
             PARAM_TEXT
         ));
-        foreach (['duration', 'level', 'audience', 'certificate', 'tutor'] as $key) {
+        foreach (['duration', 'audience', 'certificate', 'tutor'] as $key) {
             $settings->add(new admin_setting_configtext(
                 'local_catalogoselecao/metadata' . $key,
                 get_string('metadata' . $key, 'local_catalogoselecao'),
-                get_string($key === 'level' ? 'levelmappinghelp' : 'mappinghelp', 'local_catalogoselecao'),
+                get_string('mappinghelp', 'local_catalogoselecao'),
                 '',
                 PARAM_ALPHANUMEXT
             ));

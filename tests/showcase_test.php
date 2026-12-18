@@ -82,4 +82,49 @@ final class showcase_test extends \advanced_testcase {
         $this->assertSame("\u{2003}\u{2003}Automated grandchild category", $group['options'][2]['label']);
         $this->assertSame((int)$grandchild->id, $group['options'][2]['id']);
     }
+
+    /** Course tags are included in the public catalogue search. */
+    public function test_search_matches_course_tags(): void {
+        global $PAGE;
+
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course([
+            'fullname' => 'Course without the search term',
+            'summary' => '',
+        ]);
+        \core_tag_tag::set_item_tags(
+            'core',
+            'course',
+            (int)$course->id,
+            \context_course::instance((int)$course->id),
+            ['automation selection tag']
+        );
+        $PAGE->set_url('/local/catalogoselecao/index.php');
+        $_GET['q'] = 'selection tag';
+
+        try {
+            $data = (new \local_catalogoselecao\output\showcase())->export_for_template($PAGE->get_renderer('core'));
+        } finally {
+            unset($_GET['q']);
+        }
+
+        $titles = array_column($data['courses'], 'title');
+        $this->assertContains('Course without the search term', $titles);
+        $this->assertTrue($data['hasfilters']);
+    }
+
+    /** The selection catalogue intentionally has no level filter. */
+    public function test_level_filter_is_not_exported(): void {
+        global $PAGE;
+
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+        $PAGE->set_url('/local/catalogoselecao/index.php');
+
+        $data = (new \local_catalogoselecao\output\showcase())->export_for_template($PAGE->get_renderer('core'));
+
+        $this->assertArrayNotHasKey('haslevels', $data);
+        $this->assertArrayNotHasKey('levels', $data);
+    }
 }

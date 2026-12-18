@@ -11,9 +11,6 @@
                 {{#categorygroups}}<optgroup label="{{label}}">{{#options}}<option value="{{id}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/options}}</optgroup>{{/categorygroups}}
             </select>
         </label>
-        {{#haslevels}}<label>{{#str}}metadatalevel, local_catalogoselecao{{/str}}
-            <select name="level"><option value="">{{#str}}alllevels, local_catalogoselecao{{/str}}</option>{{#levels}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/levels}}</select>
-        </label>{{/haslevels}}
         <button type="submit" class="btn btn-primary">{{#str}}filter, core{{/str}}</button>
         {{#hasfilters}}<a class="btn btn-link" href="{{clearurl}}">{{#str}}clearfilters, local_catalogoselecao{{/str}}</a>{{/hasfilters}}
     </form>

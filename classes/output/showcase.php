@@ -45,19 +45,20 @@ class showcase implements renderable, templatable {
 
         $query = optional_param('q', '', PARAM_TEXT);
         $categoryid = optional_param('category', 0, PARAM_INT);
-        $level = optional_param('level', '', PARAM_TEXT);
-        $levels = \local_catalogoselecao\metadata::levels();
-        if ($level === '' || !array_key_exists($level, $levels)) {
-            $level = '';
-        }
         $page = max(0, optional_param('page', 0, PARAM_INT));
         $where = ['c.id <> :siteid', 'c.visible = :coursevisible', 'cc.visible = :categoryvisible'];
         $params = ['siteid' => $SITE->id, 'coursevisible' => 1, 'categoryvisible' => 1];
         if ($query !== '') {
             $where[] = '(' . $DB->sql_like('c.fullname', ':queryname', false, false) . ' OR ' .
-                $DB->sql_like('c.summary', ':querysummary', false, false) . ')';
+                $DB->sql_like('c.summary', ':querysummary', false, false) . ' OR EXISTS (' .
+                'SELECT 1 FROM {tag_instance} ti JOIN {tag} t ON t.id = ti.tagid ' .
+                'WHERE ti.itemid = c.id AND ti.component = :tagcomponent AND ti.itemtype = :tagitemtype AND ' .
+                $DB->sql_like('t.rawname', ':querytag', false, false) . '))';
             $params['queryname'] = '%' . $DB->sql_like_escape($query) . '%';
             $params['querysummary'] = '%' . $DB->sql_like_escape($query) . '%';
+            $params['tagcomponent'] = 'core';
+            $params['tagitemtype'] = 'course';
+            $params['querytag'] = '%' . $DB->sql_like_escape($query) . '%';
         }
         if ($categoryid > 0 && ($category = $DB->get_record('course_categories', ['id' => $categoryid, 'visible' => 1], 'id,path'))) {
             $where[] = '(cc.path = :categoryexact OR ' . $DB->sql_like('cc.path', ':categorypath', false, false) . ')';
@@ -65,11 +66,6 @@ class showcase implements renderable, templatable {
             $params['categorypath'] = $DB->sql_like_escape($category->path) . '/%';
         } else {
             $categoryid = 0;
-        }
-        if ($level !== '') {
-            [$levelwhere, $levelparams] = \local_catalogoselecao\metadata::level_filter($level);
-            $where[] = $levelwhere;
-            $params = array_merge($params, $levelparams);
         }
         $from = '{course} c JOIN {course_categories} cc ON cc.id = c.category';
         if ($this->favoritesonly) {
@@ -87,11 +83,10 @@ class showcase implements renderable, templatable {
         $baseurl = $this->embedded
             ? new moodle_url('/', ['redirect' => 0])
             : new moodle_url($PAGE->url);
-        $baseurl->remove_params('q', 'category', 'level', 'page');
+        $baseurl->remove_params('q', 'category', 'page');
         $returnurl = new moodle_url($baseurl, [
             'q' => $query,
             'category' => $categoryid,
-            'level' => $level,
             'page' => $page,
         ]);
         $cards = array_map(fn(stdClass $course): array => $this->card($course, $output, $loggedin,
@@ -109,15 +104,13 @@ class showcase implements renderable, templatable {
             'searchlabel' => self::search_label(),
             'query' => $query,
             'categorygroups' => $this->categories($categoryid),
-            'haslevels' => !empty($levels),
-            'levels' => array_map(static fn($value, $label) => ['value' => (string)$value, 'label' => $label, 'selected' => (string)$value === $level], array_keys($levels), array_values($levels)),
             'courses' => $cards,
             'hascourses' => !empty($cards),
-            'hasfilters' => $query !== '' || $categoryid > 0 || $level !== '',
+            'hasfilters' => $query !== '' || $categoryid > 0,
             'clearurl' => $baseurl->out(false),
             'emptytitle' => get_string($this->favoritesonly ? 'favoritesemptytitle' : 'emptytitle', 'local_catalogoselecao'),
             'emptytext' => get_string($this->favoritesonly ? 'favoritesemptytext' : 'emptytext', 'local_catalogoselecao'),
-            'pagination' => $output->paging_bar($total, $page, self::COURSES_PER_PAGE, new moodle_url($baseurl, ['q' => $query, 'category' => $categoryid, 'level' => $level])),
+            'pagination' => $output->paging_bar($total, $page, self::COURSES_PER_PAGE, new moodle_url($baseurl, ['q' => $query, 'category' => $categoryid])),
         ];
     }
 

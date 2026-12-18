@@ -29,6 +29,6 @@ Ele possui seu próprio repositório, diretório de instalação, componente, na
 
 ## Base funcional inicial
 
-A fundação preserva, para fins de evolução, os recursos herdados da base 5.1: catálogo público, busca, filtros hierárquicos de categoria, página de detalhes, favoritos e controle de ementa por curso. Nenhuma evolução específica de seleção foi implementada nesta etapa inicial.
+A fundação preserva, para fins de evolução, os recursos herdados da base 5.1: catálogo público, busca, filtro hierárquico de categoria, página de detalhes, favoritos e controle de ementa por curso. A busca também considera as tags oficiais de cada curso. O filtro de nível foi removido intencionalmente desta linha.
 
 Consulte [CHANGELOG.md](CHANGELOG.md) para a rastreabilidade da origem e das próximas alterações.

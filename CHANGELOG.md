@@ -2,6 +2,12 @@
 
 O repositório não utiliza tags de distribuição. Use o histórico Git da branch estável correspondente ao Moodle como referência detalhada.
 
+## Busca por tags e simplificação de filtros — 18/12/2026
+
+- A busca agora localiza cursos por título, resumo e tags oficiais de curso do Moodle.
+- Removido o filtro, o parâmetro e o mapeamento de metadado de nível; a interface mantém somente busca e categoria.
+- A consulta de tags utiliza `tag_instance` e `tag` com parâmetros vinculados, sem alterar tags, cursos ou dados do catálogo público original.
+
 ## Fundação independente para Moodle 5.1 — 18/12/2026
 
 - Criado o componente independente `local_catalogoselecao`, derivado do estado homologado `02f25bb` do `local_catalogo_publico` para Moodle 5.1.
