@@ -13,6 +13,10 @@
 }
 
 .local-catalogo-publico__showcase-header h2 {
+    color: #102f46;
+    font-size: clamp(2rem, 2.5vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -.03em;
     margin: 0;
 }
 
@@ -30,7 +34,7 @@
     border-radius: .5rem;
     color: #fff;
     display: flex;
-    flex: 0 0 auto;
+    flex: 0 0 16rem;
     font-weight: 700;
     justify-content: center;
     min-height: 2.5rem;
@@ -39,6 +43,7 @@
     text-decoration: none;
     transition: filter .15s ease, transform .15s ease, box-shadow .15s ease;
     white-space: nowrap;
+    width: 16rem;
 }
 
 .local-catalogo-publico__statusfilter--open { background: #147a35; }
@@ -127,6 +132,7 @@
     .local-catalogo-publico__filters { grid-template-columns: minmax(0, 1fr); }
     .local-catalogo-publico__showcase-header { align-items: stretch; flex-direction: column; }
     .local-catalogo-publico__statusfilters { justify-content: flex-start; }
+    .local-catalogo-publico__statusfilter { max-width: 100%; }
     .local-catalogo-publico__clearfilters { justify-self: start; }
 }
 
