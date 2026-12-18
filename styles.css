@@ -24,8 +24,41 @@
     min-width: 0;
 }
 
+.local-catalogo-publico__clearfilters {
+    align-items: center;
+    background: #fff;
+    border: 2px solid #9b302d;
+    border-radius: 50%;
+    color: #9b302d;
+    display: inline-flex;
+    font-weight: 700;
+    height: 2.75rem;
+    justify-content: center;
+    line-height: 1;
+    text-decoration: none;
+    width: 2.75rem;
+}
+
+.local-catalogo-publico__clearfilters > [aria-hidden="true"] {
+    display: block;
+    font-size: 2.25rem;
+    line-height: .8;
+    transform: translateY(-.03em);
+}
+
+.local-catalogo-publico__clearfilters:hover {
+    background: #9b302d;
+    color: #fff;
+}
+
+.local-catalogo-publico__clearfilters:focus-visible {
+    outline: 3px solid #003d35;
+    outline-offset: 3px;
+}
+
 @media (max-width: 48rem) {
     .local-catalogo-publico__filters { grid-template-columns: minmax(0, 1fr); }
+    .local-catalogo-publico__clearfilters { justify-self: start; }
 }
 
 .local-catalogo-publico__card {

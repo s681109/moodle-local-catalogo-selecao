@@ -94,8 +94,6 @@ class showcase implements renderable, templatable {
 
         return [
             'title' => $this->favoritesonly ? get_string('favorites', 'local_catalogoselecao') : self::catalog_title(),
-            'showfavoriteslink' => $loggedin && !$this->favoritesonly,
-            'favoritesurl' => (new moodle_url('/local/catalogoselecao/favorites.php'))->out(false),
             'embedded' => $this->embedded,
             // GET submissions replace an action URL query string. Keep redirect=0 as
             // a hidden field so authenticated front-page filters do not go to /my/.

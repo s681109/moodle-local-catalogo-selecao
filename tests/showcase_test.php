@@ -127,4 +127,18 @@ final class showcase_test extends \advanced_testcase {
         $this->assertArrayNotHasKey('haslevels', $data);
         $this->assertArrayNotHasKey('levels', $data);
     }
+
+    /** The catalogue does not duplicate the favourites navigation link in its content area. */
+    public function test_favorites_link_is_not_exported(): void {
+        global $PAGE;
+
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+        $PAGE->set_url('/local/catalogoselecao/index.php');
+
+        $data = (new \local_catalogoselecao\output\showcase())->export_for_template($PAGE->get_renderer('core'));
+
+        $this->assertArrayNotHasKey('showfavoriteslink', $data);
+        $this->assertArrayNotHasKey('favoritesurl', $data);
+    }
 }
