@@ -35,15 +35,18 @@
     height: 2.75rem;
     justify-content: center;
     line-height: 1;
+    position: relative;
     text-decoration: none;
     width: 2.75rem;
 }
 
 .local-catalogo-publico__clearfilters > [aria-hidden="true"] {
-    display: block;
+    left: 50%;
+    line-height: 1;
+    position: absolute;
     font-size: 2.25rem;
-    line-height: .8;
-    transform: translateY(-.03em);
+    top: 50%;
+    transform: translate(-50%, -53%);
 }
 
 .local-catalogo-publico__clearfilters:hover {
