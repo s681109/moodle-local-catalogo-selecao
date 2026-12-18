@@ -13,6 +13,8 @@ use templatable;
 /** Reusable filtered catalogue surface for a page or a front-page block. */
 class showcase implements renderable, templatable {
     private const COURSES_PER_PAGE = 12;
+    /** Supported public status filters. */
+    private const STATUS_FILTERS = ['open', 'ongoing', 'closed'];
     /** Maximum number of characters displayed in a course-card summary. */
     private const CARD_SUMMARY_LIMIT = 250;
 
@@ -42,6 +44,10 @@ class showcase implements renderable, templatable {
         $query = optional_param('q', '', PARAM_TEXT);
         $categoryid = optional_param('category', 0, PARAM_INT);
         $page = max(0, optional_param('page', 0, PARAM_INT));
+        $status = optional_param('status', '', PARAM_ALPHA);
+        if (!in_array($status, self::STATUS_FILTERS, true)) {
+            $status = '';
+        }
         $where = ['c.id <> :siteid', 'c.visible = :coursevisible', 'cc.visible = :categoryvisible'];
         $params = ['siteid' => $SITE->id, 'coursevisible' => 1, 'categoryvisible' => 1];
         if ($query !== '') {
@@ -63,6 +69,7 @@ class showcase implements renderable, templatable {
         } else {
             $categoryid = 0;
         }
+        $this->add_status_condition($status, $where, $params);
         $from = '{course} c JOIN {course_categories} cc ON cc.id = c.category';
         if ($this->favoritesonly) {
             [$join, $favoriteparams] = $service->get_join_sql_by_type('local_catalogoselecao', 'courses', 'fav', 'c.id');
@@ -78,7 +85,7 @@ class showcase implements renderable, templatable {
         $baseurl = $this->embedded
             ? new moodle_url('/', ['redirect' => 0])
             : new moodle_url($PAGE->url);
-        $baseurl->remove_params('q', 'category', 'page');
+        $baseurl->remove_params('q', 'category', 'page', 'status');
         $cards = array_map(fn(stdClass $course): array => $this->card($course, $output), array_values($courses));
 
         return [
@@ -91,14 +98,81 @@ class showcase implements renderable, templatable {
             'searchlabel' => self::search_label(),
             'query' => $query,
             'categorygroups' => $this->categories($categoryid),
+            'statusfilters' => $this->status_filters($baseurl, $status),
+            'showstatusfilters' => !$this->favoritesonly,
+            'status' => $status,
             'courses' => $cards,
             'hascourses' => !empty($cards),
-            'hasfilters' => $query !== '' || $categoryid > 0,
+            'hasfilters' => $query !== '' || $categoryid > 0 || $status !== '',
             'clearurl' => $baseurl->out(false),
             'emptytitle' => get_string($this->favoritesonly ? 'favoritesemptytitle' : 'emptytitle', 'local_catalogoselecao'),
             'emptytext' => get_string($this->favoritesonly ? 'favoritesemptytext' : 'emptytext', 'local_catalogoselecao'),
-            'pagination' => $output->paging_bar($total, $page, self::COURSES_PER_PAGE, new moodle_url($baseurl, ['q' => $query, 'category' => $categoryid])),
+            'pagination' => $output->paging_bar($total, $page, self::COURSES_PER_PAGE,
+                new moodle_url($baseurl, ['q' => $query, 'category' => $categoryid, 'status' => $status])),
         ];
+    }
+
+    /**
+     * Applies a public-selection status to the catalogue query.
+     *
+     * The open and ongoing statuses intentionally overlap: ongoing courses must
+     * also have a currently open self-enrolment window under the initial rule.
+     *
+     * @param string $status Requested status.
+     * @param array<int, string> $where SQL conditions to append to.
+     * @param array<string, mixed> $params SQL query parameters.
+     * @return void
+     */
+    private function add_status_condition(string $status, array &$where, array &$params): void {
+        if ($status === '') {
+            return;
+        }
+
+        $now = time();
+        if ($status === 'closed') {
+            $where[] = 'c.enddate > 0 AND c.enddate <= :statuscourseend';
+            $params['statuscourseend'] = $now;
+            return;
+        }
+
+        $where[] = 'EXISTS (SELECT 1 FROM {enrol} selfenrol WHERE selfenrol.courseid = c.id '
+            . 'AND selfenrol.enrol = :statusenroltype AND selfenrol.status = :statusenrolenabled '
+            . 'AND (selfenrol.enrolstartdate = 0 OR selfenrol.enrolstartdate <= :statusenrolstart) '
+            . 'AND (selfenrol.enrolenddate = 0 OR selfenrol.enrolenddate >= :statusenrolend))';
+        $params['statusenroltype'] = 'self';
+        $params['statusenrolenabled'] = \ENROL_INSTANCE_ENABLED;
+        $params['statusenrolstart'] = $now;
+        $params['statusenrolend'] = $now;
+
+        if ($status === 'ongoing') {
+            $where[] = '(c.enddate = 0 OR c.enddate > :statusongoingend)';
+            $params['statusongoingend'] = $now;
+        }
+    }
+
+    /**
+     * Export the public status buttons.
+     *
+     * @param moodle_url $baseurl Catalogue URL without filters.
+     * @param string $selected Current status filter.
+     * @return array<int, array{key: string, label: string, url: string, selected: bool}>
+     */
+    private function status_filters(moodle_url $baseurl, string $selected): array {
+        $labels = [
+            'open' => get_string('statusopen', 'local_catalogoselecao'),
+            'ongoing' => get_string('statusongoing', 'local_catalogoselecao'),
+            'closed' => get_string('statusclosed', 'local_catalogoselecao'),
+        ];
+        $filters = [];
+        foreach ($labels as $key => $label) {
+            $filters[] = [
+                'key' => $key,
+                'label' => $label,
+                'url' => (new moodle_url($baseurl, ['status' => $key]))->out(false),
+                'selected' => $key === $selected,
+            ];
+        }
+        return $filters;
     }
 
     /**

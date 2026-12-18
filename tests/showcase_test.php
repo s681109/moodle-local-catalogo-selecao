@@ -158,4 +158,74 @@ final class showcase_test extends \advanced_testcase {
         $this->assertArrayNotHasKey('metadata', $card);
         $this->assertArrayNotHasKey('favoriteaction', $card);
     }
+
+    /** Status filters use the active self-enrolment window and the course end date. */
+    public function test_status_filters_follow_enrolment_and_course_end_dates(): void {
+        global $PAGE;
+
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+        $now = time();
+        $generator = $this->getDataGenerator();
+        $open = $generator->create_course([
+            'fullname' => 'Selection status open',
+            'enddate' => $now - DAYSECS,
+        ]);
+        $ongoing = $generator->create_course([
+            'fullname' => 'Selection status ongoing',
+            'enddate' => $now + DAYSECS,
+        ]);
+        $closed = $generator->create_course([
+            'fullname' => 'Selection status closed',
+            'enddate' => $now - DAYSECS,
+        ]);
+        $this->add_active_self_enrolment($open->id, $now - DAYSECS, $now + DAYSECS);
+        $this->add_active_self_enrolment($ongoing->id, $now - DAYSECS, $now + DAYSECS);
+        $PAGE->set_url('/local/catalogoselecao/index.php');
+
+        $openstatus = $this->titles_for_status('open');
+        $this->assertContains('Selection status open', $openstatus);
+        $this->assertContains('Selection status ongoing', $openstatus);
+        $this->assertNotContains('Selection status closed', $openstatus);
+
+        $ongoingstatus = $this->titles_for_status('ongoing');
+        $this->assertContains('Selection status ongoing', $ongoingstatus);
+        $this->assertNotContains('Selection status open', $ongoingstatus);
+        $this->assertNotContains('Selection status closed', $ongoingstatus);
+
+        $closedstatus = $this->titles_for_status('closed');
+        $this->assertContains('Selection status open', $closedstatus);
+        $this->assertContains('Selection status closed', $closedstatus);
+        $this->assertNotContains('Selection status ongoing', $closedstatus);
+    }
+
+    /** Return catalogue titles for a requested public status. */
+    private function titles_for_status(string $status): array {
+        global $PAGE;
+
+        $_GET['status'] = $status;
+        try {
+            $data = (new \local_catalogoselecao\output\showcase())->export_for_template($PAGE->get_renderer('core'));
+        } finally {
+            unset($_GET['status']);
+        }
+        return array_column($data['courses'], 'title');
+    }
+
+    /** Adds a currently configurable native self-enrolment instance to a course. */
+    private function add_active_self_enrolment(int $courseid, int $startdate, int $enddate): void {
+        global $DB;
+
+        $DB->insert_record('enrol', (object)[
+            'enrol' => 'self',
+            'status' => \ENROL_INSTANCE_ENABLED,
+            'courseid' => $courseid,
+            'sortorder' => 0,
+            'enrolstartdate' => $startdate,
+            'enrolenddate' => $enddate,
+            'roleid' => 0,
+            'timecreated' => time(),
+            'timemodified' => time(),
+        ]);
+    }
 }

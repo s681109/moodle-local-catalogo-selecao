@@ -4,6 +4,35 @@
     grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
 }
 
+.local-catalogo-publico__statusfilters {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 1.5rem 0;
+}
+
+.local-catalogo-publico__statusfilter {
+    border: 2px solid currentColor;
+    border-radius: .5rem;
+    font-weight: 700;
+    padding: .8rem 1rem;
+    text-align: center;
+    text-decoration: none;
+}
+
+.local-catalogo-publico__statusfilter--open { color: #147a35; }
+.local-catalogo-publico__statusfilter--ongoing { color: #086bc7; }
+.local-catalogo-publico__statusfilter--closed { color: #b22b2b; }
+.local-catalogo-publico__statusfilter.is-selected,
+.local-catalogo-publico__statusfilter:hover { color: #fff; }
+.local-catalogo-publico__statusfilter--open.is-selected,
+.local-catalogo-publico__statusfilter--open:hover { background: #147a35; }
+.local-catalogo-publico__statusfilter--ongoing.is-selected,
+.local-catalogo-publico__statusfilter--ongoing:hover { background: #086bc7; }
+.local-catalogo-publico__statusfilter--closed.is-selected,
+.local-catalogo-publico__statusfilter--closed:hover { background: #b22b2b; }
+.local-catalogo-publico__statusfilter:focus-visible { outline: 3px solid #003d35; outline-offset: 3px; }
+
 .local-catalogo-publico__filters {
     align-items: end;
     display: grid;
@@ -81,6 +110,7 @@
 
 @media (max-width: 48rem) {
     .local-catalogo-publico__filters { grid-template-columns: minmax(0, 1fr); }
+    .local-catalogo-publico__statusfilters { grid-template-columns: minmax(0, 1fr); }
     .local-catalogo-publico__clearfilters { justify-self: start; }
 }
 

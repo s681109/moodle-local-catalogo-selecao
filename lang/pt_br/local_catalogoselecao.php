@@ -3,6 +3,10 @@
 
 $string['clearfilters'] = 'Limpar filtros';
 $string['searchcourses'] = 'Buscar...';
+$string['statusfilters'] = 'Status dos editais';
+$string['statusopen'] = 'Editais com inscrições abertas';
+$string['statusongoing'] = 'Editais em andamento';
+$string['statusclosed'] = 'Editais encerrados';
 $string['searchlabelsetting'] = 'Rótulo do campo de busca';
 $string['searchlabelsettingdesc'] = 'Texto exibido acima do campo de busca de cursos. Deixe vazio para usar “Buscar...”.';
 $string['accesscourse'] = 'Acessar curso';
