@@ -35,12 +35,8 @@ class showcase implements renderable, templatable {
         global $DB, $PAGE, $SITE, $USER;
 
         $loggedin = isloggedin() && !isguestuser();
-        $favoriteids = [];
-        if ($loggedin) {
+        if ($this->favoritesonly && $loggedin) {
             $service = \core_favourites\service_factory::get_service_for_user_context(\context_user::instance($USER->id));
-            foreach ($service->find_favourites_by_type('local_catalogoselecao', 'courses') as $favorite) {
-                $favoriteids[(int)$favorite->itemid] = true;
-            }
         }
 
         $query = optional_param('q', '', PARAM_TEXT);
@@ -78,19 +74,12 @@ class showcase implements renderable, templatable {
         $total = $DB->count_records_sql("SELECT COUNT(1) FROM $from WHERE $sqlwhere", $params);
         $courses = $DB->get_records_sql("SELECT c.id, c.fullname, c.summary, c.summaryformat, cc.name AS categoryname FROM $from WHERE $sqlwhere ORDER BY c.fullname ASC, c.id ASC", $params, $page * self::COURSES_PER_PAGE, self::COURSES_PER_PAGE);
         // The site front page redirects authenticated users to the dashboard unless
-        // redirect=0 is retained. The embedded showcase must preserve it whenever
-        // its filter form, pagination, or favourite return URL is generated.
+        // redirect=0 is retained. Keep it in filter forms and pagination.
         $baseurl = $this->embedded
             ? new moodle_url('/', ['redirect' => 0])
             : new moodle_url($PAGE->url);
         $baseurl->remove_params('q', 'category', 'page');
-        $returnurl = new moodle_url($baseurl, [
-            'q' => $query,
-            'category' => $categoryid,
-            'page' => $page,
-        ]);
-        $cards = array_map(fn(stdClass $course): array => $this->card($course, $output, $loggedin,
-            isset($favoriteids[(int)$course->id]), $returnurl), array_values($courses));
+        $cards = array_map(fn(stdClass $course): array => $this->card($course, $output), array_values($courses));
 
         return [
             'title' => $this->favoritesonly ? get_string('favorites', 'local_catalogoselecao') : self::catalog_title(),
@@ -170,10 +159,9 @@ class showcase implements renderable, templatable {
         return array_values($groups);
     }
 
-    private function card(stdClass $course, renderer_base $output, bool $loggedin, bool $favorited, moodle_url $returnurl): array {
+    private function card(stdClass $course, renderer_base $output): array {
         $context = \context_course::instance($course->id);
         $imageurl = course_summary_exporter::get_course_image($course);
-        $metadata = \local_catalogoselecao\metadata::for_card($course->id);
         $summary = trim(html_to_text(format_text($course->summary, $course->summaryformat, [
             'context' => $context,
             'para' => false,
@@ -192,17 +180,6 @@ class showcase implements renderable, templatable {
             'hasmore' => $hasmore,
             'morelabel' => get_string('learnmore', 'local_catalogoselecao'),
             'imageurl' => $imageurl,
-            'metadata' => $metadata,
-            'hasmetadata' => !empty($metadata),
-            'loggedin' => $loggedin,
-            'favorited' => $favorited,
-            'favoriteaction' => (new moodle_url('/local/catalogoselecao/favorite.php'))->out(false),
-            'loginurl' => (new moodle_url('/login/index.php'))->out(false),
-            'returnurl' => $returnurl->out(false),
-            'courseid' => $course->id,
-            'sesskey' => $loggedin ? sesskey() : '',
-            'favoritelabel' => get_string(!$loggedin ? 'loginfavorite' : ($favorited ? 'removefavorite' : 'addfavorite'), 'local_catalogoselecao',
-                format_string($course->fullname, true, ['context' => $context])),
         ];
     }
 }

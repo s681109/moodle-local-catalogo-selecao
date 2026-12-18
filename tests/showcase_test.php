@@ -141,4 +141,21 @@ final class showcase_test extends \advanced_testcase {
         $this->assertArrayNotHasKey('showfavoriteslink', $data);
         $this->assertArrayNotHasKey('favoritesurl', $data);
     }
+
+    /** Selection-catalogue cards intentionally omit metadata and favourite controls. */
+    public function test_cards_do_not_export_metadata_or_favorite_controls(): void {
+        global $PAGE;
+
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['fullname' => 'Minimal selection card']);
+        $PAGE->set_url('/local/catalogoselecao/index.php');
+
+        $data = (new \local_catalogoselecao\output\showcase())->export_for_template($PAGE->get_renderer('core'));
+        $card = current(array_filter($data['courses'], static fn(array $card): bool => $card['title'] === 'Minimal selection card'));
+
+        $this->assertNotFalse($card);
+        $this->assertArrayNotHasKey('metadata', $card);
+        $this->assertArrayNotHasKey('favoriteaction', $card);
+    }
 }
