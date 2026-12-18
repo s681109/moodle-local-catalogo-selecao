@@ -11,7 +11,7 @@
             </select>
         </label>
         <button type="submit" class="btn btn-primary">{{#str}}filter, core{{/str}}</button>
-        {{#hasfilters}}<a class="local-catalogo-publico__clearfilters" href="{{clearurl}}" title="{{#str}}clearfilters, local_catalogoselecao{{/str}}" aria-label="{{#str}}clearfilters, local_catalogoselecao{{/str}}"><span aria-hidden="true">&times;</span><span class="visually-hidden">{{#str}}clearfilters, local_catalogoselecao{{/str}}</span></a>{{/hasfilters}}
+        {{#hasfilters}}<a class="local-catalogo-publico__clearfilters" href="{{clearurl}}" title="{{#str}}clearfilters, local_catalogoselecao{{/str}}" aria-label="{{#str}}clearfilters, local_catalogoselecao{{/str}}"><span class="local-catalogo-publico__clearfilters-icon" aria-hidden="true"></span><span class="visually-hidden">{{#str}}clearfilters, local_catalogoselecao{{/str}}</span></a>{{/hasfilters}}
     </form>
     {{#hascourses}}<div class="local-catalogo-publico__grid">{{#courses}}{{> local_catalogoselecao/course_card}}{{/courses}}</div>{{/hascourses}}
     {{^hascourses}}<div class="alert alert-info" role="status"><h3 class="h4">{{emptytitle}}</h3><p class="mb-0">{{emptytext}}</p></div>{{/hascourses}}

@@ -40,13 +40,33 @@
     width: 2.75rem;
 }
 
-.local-catalogo-publico__clearfilters > [aria-hidden="true"] {
+.local-catalogo-publico__clearfilters-icon {
     left: 50%;
-    line-height: 1;
     position: absolute;
-    font-size: 2.25rem;
     top: 50%;
-    transform: translate(-50%, -53%);
+    height: 0;
+    width: 0;
+}
+
+.local-catalogo-publico__clearfilters-icon::before,
+.local-catalogo-publico__clearfilters-icon::after {
+    background: currentColor;
+    border-radius: 1rem;
+    content: '';
+    height: .18rem;
+    left: 0;
+    position: absolute;
+    top: 0;
+    transform-origin: center;
+    width: 1.25rem;
+}
+
+.local-catalogo-publico__clearfilters-icon::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.local-catalogo-publico__clearfilters-icon::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 .local-catalogo-publico__clearfilters:hover {
